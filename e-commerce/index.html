@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ProTech Store</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section id="authGate" class="auth-gate">
+    <div class="gate-panel">
+      <h1>Welcome to ProTech Store</h1>
+      <p class="muted">Please register first so you can log in and choose a role (customer, staff, admin).</p>
+      <div class="gate-actions">
+        <button id="gateRegisterBtn" class="ghost-btn gate-btn">Register account</button>
+        <button id="gateLoginBtn" class="primary-btn gate-btn">Login to continue</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="customerView" class="app-view hidden">
+    <header class="site-header">
+      <div class="logo">ProTech<span class="accent">Store</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search gadgets, e.g. 'ssd', 'mouse'…" />
+      </div>
+      <div class="top-actions">
+        <div class="auth-controls">
+          <div id="currentUserLabel" class="auth-label muted">Guest mode</div>
+          <button id="loginBtn" class="ghost-btn">Login</button>
+          <button id="logoutBtn" class="ghost-btn" hidden>Logout</button>
+        </div>
+        <button id="cartToggle" class="icon-btn">🛒 <span id="cartCount">0</span></button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="products-area">
+        <div class="toolbar">
+          <h1>Latest Tech Gadgets</h1>
+          <select id="sortSelect" aria-label="Sort products">
+            <option value="recommended">Recommended</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+          </select>
+        </div>
+
+        <div id="productGrid" class="product-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- Cart / Sidebar (always present on page) -->
+      <aside id="cartPanel" class="cart-panel">
+        <div class="cart-header">
+          <h2>My Cart</h2>
+          <button id="closeCart" class="close-btn">×</button>
+        </div>
+
+        <div id="cartItems" class="cart-items"></div>
+
+        <div class="cart-form">
+          <label>Full name
+            <input id="customerName" type="text" placeholder="Juan dela Cruz" />
+          </label>
+
+          <label>Contact number
+            <input id="customerPhone" type="tel" placeholder="+63 900 000 0000" />
+          </label>
+
+          <label>Delivery address
+            <input id="customerAddress" type="text" placeholder="Blk 3 Lot 5, Brgy. San Jose, Batangas" />
+          </label>
+
+          <div class="payment-section">
+            <div class="payment-title">Payment method</div>
+            <div class="payment-options">
+              <label><input type="radio" name="paymentMethod" value="gcash" /> GCash</label>
+              <label><input type="radio" name="paymentMethod" value="maya" /> Maya</label>
+              <label><input type="radio" name="paymentMethod" value="bank" /> Bank transfer</label>
+              <label><input type="radio" name="paymentMethod" value="cod" checked /> Cash on delivery</label>
+            </div>
+            <div id="paymentInstructions" class="payment-instructions muted">Select a payment method.</div>
+            <label id="paymentReferenceWrap" class="payment-reference hidden">Reference / notes
+              <input id="paymentReference" type="text" placeholder="e.g. GCash Ref #1234567890" />
+            </label>
+          </div>
+
+          <div class="cart-total-row">
+            <div class="muted">Total</div>
+            <div class="total-amount">₱<span id="cartTotal">0</span></div>
+          </div>
+
+          <div class="cart-actions">
+            <button id="clearCartBtn" class="outline-btn">Clear</button>
+            <button id="checkoutBtn" class="primary-btn">Place Order</button>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="history-section">
+          <h3>Order history</h3>
+          <div id="orderHistory" class="history-list" aria-live="polite"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div>© <span id="year"></span> ProTech Store — Built for demo & learning</div>
+    </footer>
+  </div>
+
+  <section id="adminView" class="management operations-view hidden">
+    <div class="operations-header">
+      <div>
+        <h2>Admin console</h2>
+        <p class="muted">Full access to sales data, complete order history, and status controls.</p>
+      </div>
+      <div class="operations-actions">
+        <span id="adminRoleLabel" class="role-pill">Admin</span>
+        <button class="ghost-btn operations-logout">Logout</button>
+      </div>
+    </div>
+    <div class="management-grid">
+      <article class="mg-card">
+        <h3>Order summary</h3>
+        <ul id="adminSummaryList" class="summary-list"></ul>
+      </article>
+      <article class="mg-card full-width">
+        <h3>Orders for fulfillment</h3>
+        <div id="adminOrdersList" class="all-orders"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="staffView" class="management operations-view hidden">
+    <div class="operations-header">
+      <div>
+        <h2>Staff console</h2>
+        <p class="muted">Focused view for staff — update the status of orders that need fulfillment.</p>
+      </div>
+      <div class="operations-actions">
+        <span id="staffRoleLabel" class="role-pill">Staff</span>
+        <button class="ghost-btn operations-logout">Logout</button>
+      </div>
+    </div>
+    <article class="mg-card full-width">
+      <h3>Orders assigned</h3>
+      <div id="staffOrdersList" class="all-orders"></div>
+    </article>
+  </section>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-panel">
+      <button id="closeAuthModal" class="close-btn">×</button>
+      <h2 id="authTitle">Secure login</h2>
+      <p class="muted">Only registered users can log in. Use a demo account or create your own.</p>
+      <form id="loginForm" class="auth-form">
+        <label>Username
+          <input id="loginUsername" type="text" autocomplete="username" required />
+        </label>
+        <label>Password
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="primary-btn full-width">Login</button>
+      </form>
+     
+    </div>
+  </div>
+
+  <div id="registerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal-panel">
+      <button id="closeRegisterModal" class="close-btn">×</button>
+      <h2 id="registerTitle">Create an account</h2>
+      <p class="muted">Choose whether you are a customer, staff, or admin before logging in.</p>
+      <form id="registerForm" class="auth-form">
+        <label>Username
+          <input id="registerUsername" type="text" minlength="3" required />
+        </label>
+        <label>Password
+          <input id="registerPassword" type="password" minlength="6" required />
+        </label>
+        <label>Role
+          <select id="registerRole" required>
+            <option value="customer">Customer</option>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <button type="submit" class="primary-btn full-width">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
